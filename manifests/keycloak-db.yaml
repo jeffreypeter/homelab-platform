@@ -17,7 +17,7 @@ spec:
   # One instance is small enough for local practice; it does not provide HA.
   instances: 1
   # Pin the PostgreSQL major version so a new operator default cannot silently change it.
-  imageName: ghcr.io/cloudnative-pg/postgresql:17.5
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-standard-trixie
   storage:
     # Requests a PVC; the local-path provisioner stores it on the single k3d node.
     # This survives a pod replacement, but not deletion of the cluster/node.

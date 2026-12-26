@@ -1,4 +1,5 @@
-.env
-backups/
-*.dump
-.DS_Store
+.env.*
+!.env.example
+*.pem
+*.key
+*kubeconfig*

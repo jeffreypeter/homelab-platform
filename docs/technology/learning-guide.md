@@ -13,6 +13,7 @@ Use this page as the concept reading map. Follow the setup guides to build each 
 - **Build it:** [PostgreSQL and Keycloak setup](../setup/02-postgres-and-keycloak.md)
 - **Understand it:** [Identity and database concepts](identity-and-database.md)
 - **Topics:** CloudNativePG operator reconciliation, PostgreSQL persistence and credentials, Keycloak realms and clients, OAuth 2.0, OpenID Connect discovery, and access-token validation.
+- **Operate it:** [Manage and upgrade PostgreSQL](../setup/03-manage-postgres.md) covers health checks, logical backups, minor upgrades, and restore considerations.
 
 ## End-to-end setup
 

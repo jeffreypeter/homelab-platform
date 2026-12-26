@@ -14,13 +14,19 @@ CloudNativePG is a Kubernetes operator for PostgreSQL. The operator is a control
 
 After reconciliation, CloudNativePG creates a pod, persistent storage, stable Services, and a Secret named `keycloak-db-app`. Keycloak connects to the `keycloak-db-rw` read/write Service rather than a changing pod IP. The generated Secret provides the username and password without placing either in the Keycloak manifest.
 
-The local-path provisioner stores this volume on the only k3d node. A persistent volume can outlive a pod replacement, but it is not a replicated disk or an independent backup. Deleting the k3d cluster can delete the database files.
+The local-path provisioner stores this volume on the only k3d node. A persistent volume can outlive a pod replacement, but it is not a replicated disk or an independent backup. Deleting the k3d cluster can delete the database files. The operational guide explains how to make a logical dump, verify its existence, and plan a restore: [Manage and upgrade PostgreSQL](../setup/03-manage-postgres.md).
 
 ### Reading `manifests/keycloak-db.yaml`
 
 The file contains two Kubernetes objects separated by `---`. The first is a `Namespace` named `keycloak`, which creates the scope used by the database and Keycloak resources. The second is a CloudNativePG `Cluster` custom resource named `keycloak-db` in that namespace; `apiVersion: postgresql.cnpg.io/v1` identifies the CRD installed by the CloudNativePG operator. A custom resource is an API object introduced by an operator, and the operator interprets its `spec` and creates ordinary Kubernetes resources.
 
 In the database `spec`, `instances: 1` asks CloudNativePG to keep one PostgreSQL instance. `imageName` selects the PostgreSQL 17.5 image. `storage.size: 2Gi` requests a 2 GiB persistent volume claim for the database files; it is a capacity request, not a backup or a promise of replicated storage. `bootstrap.initdb.database` and `.owner` tell the operator to create the initial `keycloak` database and assign ownership to the `keycloak` database role when it initializes an empty data directory. Bootstrap runs at initial creation; changing these fields later does not recreate or migrate an existing database. CloudNativePG creates the app credential Secret and the `keycloak-db-rw` Service from this resource. Check reconciliation with `kubectl describe cluster keycloak-db -n keycloak` and inspect generated objects with `kubectl get pods,pvc,service,secret -n keycloak`.
+
+### Database image upgrades and recovery
+
+For a PostgreSQL minor release within major version 17, the image reference in the `Cluster` resource is the desired operand version. Updating `spec.imageName` and applying the manifest asks CloudNativePG to reconcile the cluster onto the new image. The operator manages pod replacement and storage attachment; do not manually replace the database pod or PVC. A single-instance cluster can be unavailable while its pod changes. A major version transition has different data-format and migration requirements, so follow the upgrade instructions for the installed CNPG release rather than only changing the tag.
+
+Before an upgrade that matters, create a database backup and test recovery. A PVC is not a backup: it remains attached to this cluster's local storage. A logical `pg_dump` archive is portable, but its file must be stored and protected outside the cluster. Production recovery also requires a backup destination, retention, monitoring, and periodic restore tests. See [the PostgreSQL operations guide](../setup/03-manage-postgres.md) for this repository's commands and boundaries.
 
 ## Keycloak operator and server
 
