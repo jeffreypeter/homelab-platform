@@ -2,6 +2,8 @@
 
 This first stage creates one local k3s cluster inside Docker. It gives us a working Kubernetes API to learn against before adding application services.
 
+For the full macOS and Windows/WSL walkthrough, start at [full-setup.md](full-setup.md).
+
 ## What runs
 
 - **Docker** runs the containers that make up the local environment.

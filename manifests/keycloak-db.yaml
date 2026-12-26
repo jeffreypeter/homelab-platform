@@ -1,0 +1,25 @@
+# CloudNativePG Cluster: one local PostgreSQL server for Keycloak application data.
+# This database is separate from k3s's SQLite cluster-state datastore.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keycloak
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: keycloak-db
+  namespace: keycloak
+spec:
+  # One instance is small enough for local practice; it does not provide HA.
+  instances: 1
+  # Pin the PostgreSQL major version so a new operator default cannot silently change it.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.5
+  storage:
+    # k3s local-path provisioner stores this PVC on the single k3d node.
+    size: 2Gi
+  bootstrap:
+    initdb:
+      # CloudNativePG creates this database and role on first initialization.
+      database: keycloak
+      owner: keycloak

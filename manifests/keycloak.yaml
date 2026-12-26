@@ -1,0 +1,32 @@
+# Keycloak custom resource reconciled by the Keycloak Operator.
+apiVersion: k8s.keycloak.org/v2beta1
+kind: Keycloak
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  # A single Keycloak pod is sufficient for the local learning cluster.
+  instances: 1
+  db:
+    vendor: postgres
+    # CloudNativePG's stable read/write Service, in this namespace.
+    host: keycloak-db-rw
+    database: keycloak
+    usernameSecret:
+      name: keycloak-db-app
+      key: username
+    passwordSecret:
+      name: keycloak-db-app
+      key: password
+  http:
+    # Local-only HTTP behind the loopback-bound k3d port mapping.
+    httpEnabled: true
+  hostname:
+    # Must agree with the host port and scheme clients use in this local setup.
+    hostname: http://auth.localhost:8080
+  proxy:
+    # Trust Traefik's forwarded headers for the externally visible request URL.
+    # This is only for this isolated local cluster; protect direct pod access in real deployments.
+    headers: xforwarded
+  ingress:
+    className: traefik
