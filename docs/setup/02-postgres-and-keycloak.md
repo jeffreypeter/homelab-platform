@@ -126,13 +126,23 @@ kubectl get secret keycloak-initial-admin -n keycloak \
   -o go-template='{{.data.username | base64decode}} / {{.data.password | base64decode}}{{"\n"}}'
 ```
 
-Sign in to the admin console, create a durable administrator account, and verify that it works before relying on it. Then create a `home` realm, a user, and a client for an application. Do not use the built-in `master` realm as the home for application users.
+Sign in to the admin console, create a durable administrator account, and verify that it works before relying on it. Then remove the bootstrap credential Secret so its generated password is no longer stored in the Kubernetes API:
+
+```sh
+kubectl delete secret keycloak-initial-admin -n keycloak
+```
+
+This Secret is the Operator-generated initial credential; this repository does not define a Secret named `temp-admin`. Deleting the Secret does not remove the durable admin account you just created. Do not delete it until that account has been tested.
+
+Create a `home` realm and a user in the Admin Console when you are ready to practice application sign-in. For a temporary learning user, use a unique password and remove the user when you no longer need it. You do not need to create an OIDC client for this step. Keep application users in `home`, not in the built-in `master` administration realm.
+
+In the `home` realm's **Realm settings → Login**, turn off user registration if accounts should only be created by an administrator. Under **Realm settings → Security defenses → Brute force detection**, enable brute-force protection to limit repeated password guesses. Menu labels can shift between Keycloak releases. These settings can be explored without creating an OIDC client; configure PKCE later on a specific client when you begin integrating an application.
 
 The local route uses plain HTTP and is bound to the Mac's loopback port by k3d. Never reuse these settings for internet-facing access. A Linux VM reachable by other machines needs HTTPS, a deliberate external hostname, restricted proxy trust, network controls, and protected backups.
 
 ## 6. Verify OIDC discovery
 
-After the `home` realm exists, inspect its OpenID Connect discovery document:
+After the `home` realm exists, you can inspect its OpenID Connect discovery document as a preview of the next integration step:
 
 ```sh
 curl http://auth.localhost:8080/realms/home/.well-known/openid-configuration

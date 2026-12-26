@@ -9,6 +9,7 @@ This project pairs hands-on setup guides with concept guides. Follow the setup s
 3. [PostgreSQL and Keycloak](setup/02-postgres-and-keycloak.md) — install CloudNativePG, provision Keycloak's database, and run Keycloak.
 4. [Manage and upgrade PostgreSQL](setup/03-manage-postgres.md) — check health, back up, perform a minor upgrade, and troubleshoot the database.
 
+
 ## Technology guides
 
 | Guide | Topics |
