@@ -2,7 +2,7 @@
 
 This first stage creates one local k3s cluster inside Docker. It gives us a working Kubernetes API to learn against before adding application services.
 
-For the full macOS and Windows/WSL walkthrough, start at [full-setup.md](full-setup.md).
+For the full macOS and Windows/WSL walkthrough, start at [full-local-setup.md](full-local-setup.md).
 
 ## What runs
 
@@ -98,4 +98,4 @@ Deleting the cluster removes its SQLite datastore and workloads. This is appropr
 
 Once this cluster is working and its basic objects make sense, the next stage will add a simple application and explain Kubernetes deployments, services, and persistent storage.
 
-For the underlying concepts, see [the technology guide](technology/local-kubernetes.md).
+For the underlying concepts, see [the technology guide](../technology/local-kubernetes.md).

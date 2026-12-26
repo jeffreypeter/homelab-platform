@@ -1,6 +1,6 @@
 # Local Kubernetes concepts
 
-This guide explains the tools in the first project stage and how they fit together. The command sequence is in [the local cluster guide](../01-local-cluster.md).
+This guide explains the tools in the first project stage and how they fit together. The command sequence is in [the local cluster guide](../setup/01-local-cluster.md).
 
 ## Kubernetes and k3s
 
@@ -38,7 +38,7 @@ At this stage, the host port mapping is present, but no application route has be
 
 The cluster's initial pods are created by k3s and its packaged components. `coredns` provides in-cluster DNS; the local-path provisioner fulfills persistent-volume requests with node-local storage; and `metrics-server` exposes current resource metrics to the Kubernetes metrics API. Traefik handles ingress routing, while k3s ServiceLB publishes Traefik's service port through the cluster node. These components complement one another: for example, Traefik routes to a Service, the Service selects application pods, and CoreDNS lets pods resolve the Service name.
 
-k3s installs some components through Helm jobs. The `helm-install-*` pods are temporary setup jobs: successful jobs show `Completed`, while the installed controllers (such as Traefik) continue running in Deployment pods. `kubectl get deployments,daemonsets,jobs -n kube-system` helps distinguish long-running controllers from the jobs that installed them. See [the local cluster guide's pod reference](../01-local-cluster.md#the-pods-in-this-cluster) for the current observed components and troubleshooting commands.
+k3s installs some components through Helm jobs. The `helm-install-*` pods are temporary setup jobs: successful jobs show `Completed`, while the installed controllers (such as Traefik) continue running in Deployment pods. `kubectl get deployments,daemonsets,jobs -n kube-system` helps distinguish long-running controllers from the jobs that installed them. See [the local cluster guide's pod reference](../setup/01-local-cluster.md#the-pods-in-this-cluster) for the current observed components and troubleshooting commands.
 
 The local-path provisioner's volumes are local to the node. They are useful for practice but do not provide replication or independent backup. Deleting the k3d node can delete the data stored there, so a persistent volume should not be mistaken for a backup or high-availability storage system.
 

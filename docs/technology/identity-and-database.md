@@ -1,6 +1,6 @@
 # PostgreSQL, CloudNativePG, Keycloak, and OIDC
 
-This guide explains the identity and database layer added by [the setup guide](../02-postgres-and-keycloak.md). It describes how the components relate; use that guide for the command sequence and current resource names.
+This guide explains the identity and database layer added by [the setup guide](../setup/02-postgres-and-keycloak.md). It describes how the components relate; use that guide for the command sequence and current resource names.
 
 ## Two independent data stores
 

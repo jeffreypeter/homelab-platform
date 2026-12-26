@@ -113,4 +113,4 @@ This is a single-node local learning environment. It does not provide control-pl
 
 ## Update rule for future work
 
-When adding or changing a platform prerequisite, version, install command, manifest, resource name, hostname, port, verification step, or teardown behavior, update this end-to-end guide and link the detailed stage guide. Keep the [README guide index](../README.md#guides) aligned as well.
+When adding or changing a platform prerequisite, version, install command, manifest, resource name, hostname, port, verification step, or teardown behavior, update this end-to-end guide and link the detailed stage guide. Keep the [README guide index](../../README.md#documentation) aligned as well.

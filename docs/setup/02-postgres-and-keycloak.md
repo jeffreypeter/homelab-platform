@@ -2,7 +2,7 @@
 
 This guide continues from the running local cluster in [01-local-cluster.md](01-local-cluster.md). It installs CloudNativePG, creates a PostgreSQL database for Keycloak, installs the Keycloak Operator, and starts Keycloak. These are local learning settings: one database instance, local-path storage, and plain HTTP through the loopback-only k3d port. Do not expose this configuration to a network as-is.
 
-For the full macOS and Windows/WSL setup path, see [full-setup.md](full-setup.md).
+For the full macOS and Windows/WSL setup path, see [full-local-setup.md](full-local-setup.md).
 
 ## Architecture and data boundaries
 
@@ -47,7 +47,7 @@ Proceed when the operator pod is `Running` and its Deployment is available. The 
 
 ## 2. Create the Keycloak database
 
-Create the `keycloak` namespace and apply [`../manifests/keycloak-db.yaml`](../manifests/keycloak-db.yaml):
+Create the `keycloak` namespace and apply [`../../manifests/keycloak-db.yaml`](../../manifests/keycloak-db.yaml):
 
 ```sh
 kubectl apply -f manifests/keycloak-db.yaml
@@ -91,7 +91,7 @@ kubectl get crd keycloaks.k8s.keycloak.org
 
 ## 4. Create the Keycloak server
 
-Apply [`../manifests/keycloak.yaml`](../manifests/keycloak.yaml):
+Apply [`../../manifests/keycloak.yaml`](../../manifests/keycloak.yaml):
 
 ```sh
 kubectl apply -f manifests/keycloak.yaml
@@ -153,6 +153,6 @@ The JSON should include the realm issuer, authorization endpoint, token endpoint
 
 ## Related technology
 
-- [Local Kubernetes concepts](technology/local-kubernetes.md)
-- [CloudNativePG, PostgreSQL, Keycloak, and OIDC](technology/identity-and-database.md)
+- [Local Kubernetes concepts](../technology/local-kubernetes.md)
+- [CloudNativePG, PostgreSQL, Keycloak, and OIDC](../technology/identity-and-database.md)
 - [Local cluster setup](01-local-cluster.md)
