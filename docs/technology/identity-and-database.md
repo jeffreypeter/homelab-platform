@@ -1,6 +1,6 @@
 # PostgreSQL, CloudNativePG, Keycloak, and OIDC
 
-This guide explains the identity and database layer added by [the setup guide](../setup/02-postgres-and-keycloak.md). It describes how the components relate; use that guide for the command sequence and current resource names.
+This guide explains the identity and database layer added by [the setup guide](../setup/02-postgres-and-keycloak.md). It describes how the components relate; use that guide for the command sequence and current resource names. The project-specific configuration is in [`manifests/keycloak-db.yaml`](../../manifests/keycloak-db.yaml) and [`manifests/keycloak.yaml`](../../manifests/keycloak.yaml).
 
 ## Two independent data stores
 
@@ -16,11 +16,23 @@ After reconciliation, CloudNativePG creates a pod, persistent storage, stable Se
 
 The local-path provisioner stores this volume on the only k3d node. A persistent volume can outlive a pod replacement, but it is not a replicated disk or an independent backup. Deleting the k3d cluster can delete the database files.
 
+### Reading `manifests/keycloak-db.yaml`
+
+The file contains two Kubernetes objects separated by `---`. The first is a `Namespace` named `keycloak`, which creates the scope used by the database and Keycloak resources. The second is a CloudNativePG `Cluster` custom resource named `keycloak-db` in that namespace; `apiVersion: postgresql.cnpg.io/v1` identifies the CRD installed by the CloudNativePG operator. A custom resource is an API object introduced by an operator, and the operator interprets its `spec` and creates ordinary Kubernetes resources.
+
+In the database `spec`, `instances: 1` asks CloudNativePG to keep one PostgreSQL instance. `imageName` selects the PostgreSQL 17.5 image. `storage.size: 2Gi` requests a 2 GiB persistent volume claim for the database files; it is a capacity request, not a backup or a promise of replicated storage. `bootstrap.initdb.database` and `.owner` tell the operator to create the initial `keycloak` database and assign ownership to the `keycloak` database role when it initializes an empty data directory. Bootstrap runs at initial creation; changing these fields later does not recreate or migrate an existing database. CloudNativePG creates the app credential Secret and the `keycloak-db-rw` Service from this resource. Check reconciliation with `kubectl describe cluster keycloak-db -n keycloak` and inspect generated objects with `kubectl get pods,pvc,service,secret -n keycloak`.
+
 ## Keycloak operator and server
 
 Keycloak is an identity provider (IdP): it verifies a user's credentials and provides authentication results to applications. The Keycloak Operator watches a `Keycloak` custom resource and creates the Keycloak server workload and supporting Kubernetes resources. It does not manage the PostgreSQL database; CloudNativePG does.
 
 In `manifests/keycloak.yaml`, `spec.db.host` selects the database Service and the two `*Secret` references point at the database credentials. `spec.hostname.hostname` configures Keycloak's externally visible base URL. That hostname becomes the OIDC issuer identity, so scheme, hostname, and port mismatches can break client validation. The local value `http://auth.localhost:8080` matches the k3d host port mapping and should not be reused for a real network deployment.
+
+### Reading `manifests/keycloak.yaml`
+
+This file defines one `Keycloak` custom resource in namespace `keycloak`; its `k8s.keycloak.org/v2beta1` API version is supplied by the installed Keycloak Operator CRD. `spec.instances: 1` requests one server pod, suitable for this single-node lab but without high availability. The `spec.db` block selects PostgreSQL, its stable `keycloak-db-rw` read/write Service, and database name `keycloak`. `usernameSecret` and `passwordSecret` each name the `keycloak-db-app` Secret plus the key to read, keeping credential values out of this manifest. The Secret must exist before the Keycloak resource can become ready.
+
+`spec.http.httpEnabled: true` enables Keycloak's HTTP listener for the local-only route. `spec.hostname.hostname` is the public URL Keycloak uses when building redirects and issuer metadata. `spec.proxy.headers: xforwarded` tells Keycloak to use the forwarded host, scheme, and client address headers supplied by Traefik; this is safe only when those headers come from a trusted proxy. `spec.ingress.className: traefik` asks the operator to create ingress configuration for the Traefik controller. Together, these fields make the browser-visible URL `http://auth.localhost:8080` even though Keycloak itself runs behind a Kubernetes Service. Verify the operator's interpretation with `kubectl describe keycloak keycloak -n keycloak`, then inspect its generated Service and ingress with `kubectl get service,ingress -n keycloak`.
 
 The Keycloak Operator generates an initial administrator credential Secret named `keycloak-initial-admin`. Treat the decoded password as a credential, create a durable admin account, and avoid logging or committing it. Kubernetes Secrets are access-controlled API objects, but their base64 representation is encoding rather than encryption by itself.
 

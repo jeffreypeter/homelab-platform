@@ -14,7 +14,11 @@ In this initial setup there is one k3s server node. A **node** is a machine that
 
 **Docker** provides the container runtime and networking used by this local environment. **k3d** is a tool that creates k3s clusters using Docker containers as their nodes. This makes the Linux-based k3s node practical on a macOS workstation without installing k3s directly on macOS.
 
-The `local-cluster/k3d-config.yaml` file describes the cluster name, k3s image, API port binding, and host-to-load-balancer port mapping. The API binding uses loopback (`127.0.0.1`) to keep local cluster administration on this machine. The `8080:80` mapping is for future HTTP ingress traffic; port 8080 on the host reaches port 80 on the cluster load balancer.
+The repository's [`local-cluster/k3d-config.yaml`](../../local-cluster/k3d-config.yaml) is a k3d `Simple` cluster configuration. `apiVersion: k3d.io/v1alpha5` tells k3d which configuration schema to read, while `kind: Simple` selects the compact format. `metadata.name: lab` names the cluster; k3d derives the kubectl context name `k3d-lab` from it. `servers: 1` requests one k3s server node, which hosts both the control plane and workloads in this lab. No agents are requested, so this is a single-node cluster rather than a production topology.
+
+`image: rancher/k3s:v1.37.4-k3s1` selects the k3s container image and pins the version for repeatable rebuilds. Under `kubeAPI`, `hostIP: "127.0.0.1"` binds the Kubernetes API to the local machine's loopback interface, and `hostPort: "6550"` is the host-side port used by the kubeconfig that k3d writes. This is separate from application traffic. Under `ports`, `127.0.0.1:8080:80` maps host loopback port 8080 to port 80 on the k3d load balancer; `nodeFilters: [loadbalancer]` applies the mapping to that special node, which forwards traffic into the cluster. Traefik later receives HTTP ingress traffic there. These bindings keep this example local; changing the host IP or publishing ports more broadly changes who can reach the API or applications.
+
+Check the result of these settings with `kubectl config current-context`, `kubectl cluster-info`, and `docker ps`. The context should be `k3d-lab`; the k3d load balancer container should have the 8080 mapping, and the API should be reachable through the generated kubeconfig. See [the setup guide](../setup/01-local-cluster.md) for the create and inspection commands.
 
 ## Cluster state and SQLite
 

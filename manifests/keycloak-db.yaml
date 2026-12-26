@@ -3,12 +3,15 @@
 apiVersion: v1
 kind: Namespace
 metadata:
+  # Isolate Keycloak and its database resources from the default namespace.
   name: keycloak
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
+  # CloudNativePG uses this name to derive Services and related database resources.
   name: keycloak-db
+  # Keep the database beside Keycloak so in-namespace Service DNS resolves directly.
   namespace: keycloak
 spec:
   # One instance is small enough for local practice; it does not provide HA.
@@ -16,7 +19,8 @@ spec:
   # Pin the PostgreSQL major version so a new operator default cannot silently change it.
   imageName: ghcr.io/cloudnative-pg/postgresql:17.5
   storage:
-    # k3s local-path provisioner stores this PVC on the single k3d node.
+    # Requests a PVC; the local-path provisioner stores it on the single k3d node.
+    # This survives a pod replacement, but not deletion of the cluster/node.
     size: 2Gi
   bootstrap:
     initdb:
