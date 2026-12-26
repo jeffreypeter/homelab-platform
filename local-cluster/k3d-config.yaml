@@ -1,0 +1,25 @@
+# k3d configuration schema version. k3d uses this to interpret the fields below.
+apiVersion: k3d.io/v1alpha5
+# `Simple` is k3d's compact cluster configuration format.
+kind: Simple
+# Kubernetes cluster identity. This name becomes the `k3d-lab` kubectl context.
+metadata:
+  name: lab
+# One k3s server node: it runs the Kubernetes API, control plane, and workloads.
+# With one server and no datastore options, k3s uses its embedded SQLite datastore.
+servers: 1
+# The k3s image/version used for the server node. Pinning it makes rebuilds consistent.
+image: rancher/k3s:v1.37.4-k3s1
+# Publish the Kubernetes API from the container to the Mac for kubectl connections.
+kubeAPI:
+  # Bind only to this Mac's loopback interface; other machines cannot reach the API.
+  hostIP: "127.0.0.1"
+  # Host port for the Kubernetes API. kubectl accesses it through the kubeconfig.
+  hostPort: "6550"
+# Forward host traffic into the k3d load balancer for future HTTP ingress routes.
+ports:
+  # Mac loopback port 8080 forwards to port 80 on the load balancer.
+  - port: 127.0.0.1:8080:80
+    # Apply this mapping to the special load balancer node, not the server node.
+    nodeFilters:
+      - loadbalancer
